@@ -34,6 +34,17 @@ flutter test
 
 `flutter analyze` is clean and `flutter build web` succeeds.
 
+## On a simulator or device
+
+```
+tool/e2e.sh                # the booted iOS simulator, or an iPhone it boots
+tool/e2e.sh -d <device id> # any device `flutter devices` lists
+```
+
+`integration_test/` drives the app itself on the device, through its own `HttpTransport`, against the stub server, which the script starts. One run covers what a person would try: switch to Russian, take the `patch` and watch the wording change, then offer `retyped`, `major` and `down` and see each refused or failed while the screen keeps rendering. It also checks the Russian plural on the device's engine. It needs a device, so `flutter test` does not run it.
+
+An Android emulator reaches the host as `10.0.2.2`: `BASE_URL=http://10.0.2.2:8787 tool/e2e.sh -d emulator-5554`.
+
 ## What to try
 
 Set the Server panel to **`retyped`** and press Check for update.
