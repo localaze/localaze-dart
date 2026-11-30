@@ -313,7 +313,11 @@ class _DemoScreenState extends State<DemoScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Row(
+                // A Wrap, not a Row: the two buttons overflow an iPhone 16
+                // Pro's width by a pixel, which the e2e run on it caught.
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: <Widget>[
                     FilledButton.icon(
                       onPressed: busy ? null : () => _update(controller),
@@ -326,7 +330,6 @@ class _DemoScreenState extends State<DemoScreen> {
                           : const Icon(Icons.cloud_download_outlined),
                       label: const Text('Check for update'),
                     ),
-                    const SizedBox(width: 8),
                     OutlinedButton(
                       onPressed: () {
                         final applied = controller.applyPending();
