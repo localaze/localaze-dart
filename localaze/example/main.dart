@@ -56,7 +56,7 @@ LocalazeConfig everyOption(String key) {
   // #region config
   return LocalazeConfig(
     apiKey: key, // carries the project and the environment
-    baseUrl: 'https://localize.sharpy.dev',
+    baseUrl: 'https://localaze.com',
     policy: LocalazeUpdatePolicy.minorAndPatch,
     timeout: const Duration(seconds: 10),
     applyImmediately: false,

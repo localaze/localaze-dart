@@ -15,7 +15,7 @@ export 'version.dart' show LocalazeUpdatePolicy;
 class LocalazeConfig {
   const LocalazeConfig({
     required this.apiKey,
-    this.baseUrl = 'https://localize.sharpy.dev',
+    this.baseUrl = 'https://localaze.com',
     this.policy = LocalazeUpdatePolicy.minorAndPatch,
     this.timeout = const Duration(seconds: 10),
     this.applyImmediately = false,

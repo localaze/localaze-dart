@@ -1,6 +1,6 @@
 # Localaze for Dart and Flutter
 
-Typed translations for Dart and Flutter apps, generated from a [Localaze](https://localize.sharpy.dev) release and updated over the air.
+Typed translations for Dart and Flutter apps, generated from a [Localaze](https://localaze.com) release and updated over the air.
 
 [![CI](https://github.com/localaze/localaze-dart/actions/workflows/ci.yml/badge.svg)](https://github.com/localaze/localaze-dart/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/github/v/tag/localaze/localaze-dart?label=version&sort=semver)](https://github.com/localaze/localaze-dart/tags)
@@ -185,7 +185,7 @@ Every option has a default except the key:
 ```dart
 return LocalazeConfig(
   apiKey: key, // carries the project and the environment
-  baseUrl: 'https://localize.sharpy.dev',
+  baseUrl: 'https://localaze.com',
   policy: LocalazeUpdatePolicy.minorAndPatch,
   timeout: const Duration(seconds: 10),
   applyImmediately: false,
@@ -199,7 +199,7 @@ return LocalazeConfig(
 | Option | Default | What it does |
 |---|---|---|
 | `apiKey` | required | An integration key. It carries the project and the environment, so a staging build cannot read production |
-| `baseUrl` | `https://localize.sharpy.dev` | Your Localaze server, if you run your own |
+| `baseUrl` | `https://localaze.com` | Your Localaze server, if you run your own |
 | `policy` | `minorAndPatch` | Which releases an update may apply |
 | `timeout` | 10 seconds | Per request |
 | `applyImmediately` | `false` | Apply a fetched catalog at once rather than on `applyPending()` or the next launch |

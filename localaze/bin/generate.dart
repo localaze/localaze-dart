@@ -23,7 +23,7 @@ Options:
   --key          Integration key. Carries the project and the environment.
   --version      Release to generate from. A build should pin it.
                  Omitted means the environment's live release.
-  --base-url     Default https://localize.sharpy.dev
+  --base-url     Default https://localaze.com
   --out          Generated file. Default lib/localaze.g.dart
   --assets       Catalog directory. Default assets/localaze
   --allow-gaps   Generate even when a translation is missing.
@@ -70,7 +70,7 @@ Future<int> run(List<String> arguments) async {
       : await _fetch(
           options['key']!,
           options['version'],
-          options['base-url'] ?? 'https://localize.sharpy.dev',
+          options['base-url'] ?? 'https://localaze.com',
           allowGaps,
         );
   if (inputs.problems.isNotEmpty) return _fail(inputs.problems);

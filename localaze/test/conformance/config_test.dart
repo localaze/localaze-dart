@@ -13,7 +13,7 @@ void main() {
     // other option takes its documented default.
     const config = LocalazeConfig(apiKey: 'k');
 
-    expect(config.baseUrl, 'https://localize.sharpy.dev');
+    expect(config.baseUrl, 'https://localaze.com');
     expect(config.policy, LocalazeUpdatePolicy.minorAndPatch);
     expect(config.timeout, const Duration(seconds: 10));
     expect(config.applyImmediately, isFalse);

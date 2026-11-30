@@ -1,6 +1,6 @@
 # localaze
 
-The Localaze runtime and generator for Dart: typed translations generated from a [Localaze](https://localize.sharpy.dev) release, and updated over the air. Pure Dart with no dependencies, so it runs in Flutter, on the web, in a CLI and on a server.
+The Localaze runtime and generator for Dart: typed translations generated from a [Localaze](https://localaze.com) release, and updated over the air. Pure Dart with no dependencies, so it runs in Flutter, on the web, in a CLI and on a server.
 
 ```dart
 t.inboxUnread(count: 11); // У вас 11 сообщений
