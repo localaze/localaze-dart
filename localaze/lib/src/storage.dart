@@ -17,15 +17,20 @@ abstract interface class LocalazeStorage {
   /// path be configurable without a typo becoming a blank screen.
   Future<String?> readAsset(String language);
 
-  /// A catalog written by an earlier run.
-  Future<String?> readCache(String language);
+  /// A catalog written by an earlier run, under the cache entry name [entry].
+  ///
+  /// [entry] is `<namespace>-<language>`: the namespace is a hash of the base
+  /// URL and the key, so two configurations never share a cache entry
+  /// (`contract/runtime-contract.md` §7). Store it under exactly that name.
+  Future<String?> readCache(String entry);
 
-  /// Persists [body]. Returns false when it could not be written.
+  /// Persists [body] under [entry]. Returns false when it could not be
+  /// written.
   ///
   /// False is not a failure worth stopping for — the update still applies for
   /// this session. It is reported so an app can tell "working, not persisted"
   /// from "working".
-  Future<bool> writeCache(String language, String body);
+  Future<bool> writeCache(String entry, String body);
 }
 
 /// Storage that has nothing and keeps nothing.
@@ -40,8 +45,8 @@ class LocalazeNoStorage implements LocalazeStorage {
   Future<String?> readAsset(String language) async => null;
 
   @override
-  Future<String?> readCache(String language) async => null;
+  Future<String?> readCache(String entry) async => null;
 
   @override
-  Future<bool> writeCache(String language, String body) async => false;
+  Future<bool> writeCache(String entry, String body) async => false;
 }

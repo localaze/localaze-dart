@@ -4,9 +4,11 @@
 library;
 
 import 'catalog.dart';
+import 'connection.dart';
 import 'diagnostics.dart';
 import 'signature.dart';
 import 'storage.dart';
+import 'version.dart';
 
 /// Holds the four levels of content for one language and answers lookups from
 /// the highest that has the key.
@@ -48,7 +50,12 @@ class LocalazeStore {
   /// Both are optional and neither failing is an error. The cached catalog is
   /// checked against the signature again here, because an app upgrade can leave
   /// yesterday's catalog next to code that now promises something else.
-  Future<void> load(LocalazeStorage storage) async {
+  ///
+  /// The cache is read under [cacheNamespace] only, so a staging key's catalog
+  /// never reaches a production build. A cached catalog older than the bundled
+  /// one is dropped: an app upgrade ships newer text, and yesterday's cache
+  /// must not win over it.
+  Future<void> load(LocalazeStorage storage, String cacheNamespace) async {
     final asset = await _read(() => storage.readAsset(language), 'bundled');
     if (asset != null) {
       final parsed = LocalazeCatalog.parse(asset);
@@ -59,12 +66,26 @@ class LocalazeStore {
       }
     }
 
-    final cached = await _read(() => storage.readCache(language), 'cached');
+    final entry = cacheEntry(cacheNamespace, language);
+    final cached = await _read(() => storage.readCache(entry), 'cached');
     if (cached == null) return;
 
     final parsed = LocalazeCatalog.parse(cached);
     if (parsed == null) {
       _diagnostics.report('Ignoring an unreadable cached $language catalog');
+      return;
+    }
+
+    // Against the bundled catalog, or the compiled-in copy when no asset was
+    // readable: either way, what this build shipped with.
+    final shipped = (_bundled ?? _compiledIn).version;
+    final cachedVersion = LocalazeVersion.parse(parsed.version);
+    final shippedVersion = LocalazeVersion.parse(shipped);
+    if (cachedVersion == null ||
+        (shippedVersion != null &&
+            cachedVersion.compareTo(shippedVersion) < 0)) {
+      _diagnostics.report('Ignoring the cached $language catalog '
+          '${parsed.version}: older than the $shipped this build shipped with');
       return;
     }
 

@@ -4,6 +4,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import '../connection.dart';
 import '../storage.dart';
 
 /// Reads bundled catalogs from [assetDirectory] and caches applied ones in
@@ -27,27 +28,39 @@ class LocalazeFileStorage implements LocalazeStorage {
       _read('$assetDirectory/$language.json');
 
   @override
-  Future<String?> readCache(String language) {
+  Future<String?> readCache(String entry) {
     final directory = cacheDirectory;
     if (directory == null) return Future.value(null);
-    return _read('$directory/$language.json');
+    return _read('$directory/$entry.json');
   }
 
   @override
-  Future<bool> writeCache(String language, String body) async {
+  Future<bool> writeCache(String entry, String body) async {
     final directory = cacheDirectory;
     if (directory == null) return false;
 
     try {
       final folder = Directory(directory);
       if (!await folder.exists()) await folder.create(recursive: true);
-      await File('$directory/$language.json')
+      await File('$directory/$entry.json')
           .writeAsString(body, encoding: utf8, flush: true);
-      return true;
     } catch (_) {
       // Reported by the updater, which knows whether it mattered.
       return false;
     }
+
+    // The un-namespaced file an SDK before 0.2.2 wrote is never read again;
+    // deleting it is cheap, so it does not linger.
+    final legacy = namespacedEntry.firstMatch(entry)?.group(1);
+    if (legacy != null) {
+      try {
+        final old = File('$directory/$legacy.json');
+        if (await old.exists()) await old.delete();
+      } catch (_) {
+        // Leaving it costs nothing but space: it is never read.
+      }
+    }
+    return true;
   }
 
   /// Null for anything unreadable, including a corrupt or truncated file.

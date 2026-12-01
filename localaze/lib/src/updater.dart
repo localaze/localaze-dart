@@ -10,6 +10,7 @@ import 'dart:convert';
 
 import 'catalog.dart';
 import 'config.dart';
+import 'connection.dart';
 import 'diagnostics.dart';
 import 'signature.dart';
 import 'storage.dart';
@@ -25,13 +26,23 @@ class LocalazeUpdater {
     required LocalazeStorage storage,
   })  : _diagnostics = diagnostics,
         _transport = transport,
-        _storage = storage;
+        _storage = storage,
+        _baseUrl = normaliseBaseUrl(config.baseUrl),
+        _baseUrlProblem = baseUrlProblem(config.baseUrl),
+        _cacheNamespace = cacheNamespace(config.baseUrl, config.apiKey);
 
   final LocalazeConfig config;
   final LocalazeSignature signature;
   final Diagnostics _diagnostics;
   final LocalazeTransport? _transport;
   final LocalazeStorage _storage;
+  final String _baseUrl;
+
+  /// Why the base URL is refused, or null. A refused one makes no request.
+  final String? _baseUrlProblem;
+
+  /// The prefix of every cache entry this configuration owns.
+  final String _cacheNamespace;
 
   /// Held per language, so an unchanged catalog costs a round trip and nothing
   /// else. The server's ETag is version-scoped, so a pinned version's tag never
@@ -43,6 +54,11 @@ class LocalazeUpdater {
   /// Cheap enough for every launch: it does not download the translations.
   Future<String?> currentVersion() async {
     const path = '/api/v1/read/version';
+    final problem = _baseUrlProblem;
+    if (problem != null) {
+      _diagnostics.report('$path not requested: $problem');
+      return null;
+    }
     final response = await _get(path);
     if (response == null) return null;
 
@@ -83,6 +99,10 @@ class LocalazeUpdater {
       );
     }
 
+    // A configuration error, not an exception: no request is made at all.
+    final problem = _baseUrlProblem;
+    if (problem != null) return (null, _failed('No request made: $problem'));
+
     final available = pinnedVersion ?? await currentVersion();
     if (available == null) {
       return (null, _failed('The published version could not be read'));
@@ -110,8 +130,11 @@ class LocalazeUpdater {
       );
     }
 
-    final path = '/api/v1/read/translations/$language?format=resolved'
-        '${pinnedVersion == null ? '' : '&version=$pinnedVersion'}';
+    // Always pinned to the version the policy just accepted, so what arrives is
+    // what was judged rather than whatever the endpoint serves a moment later.
+    final path = '/api/v1/read/translations/'
+        '${Uri.encodeComponent(language)}?format=resolved'
+        '&version=${Uri.encodeQueryComponent(available)}';
 
     final response = await _get(path, etag: _etags[language]);
     if (response == null) {
@@ -132,10 +155,17 @@ class LocalazeUpdater {
       return (null, _failed('$path returned ${response.status}'));
     }
 
-    final catalog =
-        LocalazeCatalog.parse(response.body!, fallbackVersion: available);
+    final catalog = LocalazeCatalog.parse(response.body!);
     if (catalog == null || catalog.isEmpty) {
       return (null, _failed('The $language catalog had no readable messages'));
+    }
+    final arrived = _stringField(response.body!, 'version');
+    if (arrived != available) {
+      return (
+        null,
+        _failed('The $language catalog is version ${arrived ?? '(none)'}, '
+            'but $available was the version accepted; not applied')
+      );
     }
 
     // Belt and braces. LZ-62 guarantees a minor or patch release is
@@ -175,7 +205,8 @@ class LocalazeUpdater {
 
   Future<bool> _persist(String language, String body) async {
     try {
-      final written = await _storage.writeCache(language, body);
+      final written = await _storage.writeCache(
+          cacheEntry(_cacheNamespace, language), body);
       if (!written) {
         _diagnostics.report('Could not cache the $language catalog; '
             'it applies for this session only');
@@ -202,7 +233,7 @@ class LocalazeUpdater {
     };
 
     try {
-      final response = await transport.get('${config.baseUrl}$path', headers);
+      final response = await transport.get('$_baseUrl$path', headers);
       if (response.error != null) {
         _diagnostics.report('$path failed', response.error);
         return null;

@@ -7,6 +7,7 @@ library;
 
 import 'catalog.dart';
 import 'config.dart';
+import 'connection.dart';
 import 'diagnostics.dart';
 import 'renderer.dart';
 import 'signature.dart';
@@ -44,6 +45,11 @@ class LocalazeRuntime {
     if (parsed == null) {
       _diagnostics.report('The compiled-in $locale catalog could not be read');
     }
+    final problem = baseUrlProblem(config.baseUrl);
+    if (problem != null) {
+      // Reported once here; every fetch then returns failed without a request.
+      _diagnostics.report('Localaze is misconfigured: $problem');
+    }
     _updater = LocalazeUpdater(
       config: config,
       signature: signature,
@@ -79,7 +85,8 @@ class LocalazeRuntime {
   ///
   /// Optional — everything renders from the compiled-in copy without it — but
   /// an app that skips it gets no cached updates.
-  Future<void> load() => _store.load(_storage);
+  Future<void> load() =>
+      _store.load(_storage, cacheNamespace(config.baseUrl, config.apiKey));
 
   /// Fetches, checks and applies a newer catalog if the policy allows one.
   ///
@@ -145,7 +152,6 @@ class LocalazeRuntime {
       return key;
     }
 
-    return localazeRender(parts, args,
-        dateFormatter: config.dateFormatter);
+    return localazeRender(parts, args, dateFormatter: config.dateFormatter);
   }
 }

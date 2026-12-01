@@ -74,7 +74,7 @@ LocalazeController<Localaze> controllerFor({
       locale,
       LocalazeConfig(
         apiKey: 'demo-key',
-        baseUrl: 'http://stub',
+        baseUrl: 'https://stub.example.com',
         policy: policy,
         applyImmediately: true,
         transport: transport,

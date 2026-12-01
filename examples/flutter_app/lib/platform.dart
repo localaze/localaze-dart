@@ -71,8 +71,8 @@ class AssetStorage implements LocalazeStorage {
   }
 
   @override
-  Future<String?> readCache(String language) async => null;
+  Future<String?> readCache(String entry) async => null;
 
   @override
-  Future<bool> writeCache(String language, String body) async => false;
+  Future<bool> writeCache(String entry, String body) async => false;
 }
