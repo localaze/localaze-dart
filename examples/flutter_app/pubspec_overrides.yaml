@@ -1,0 +1,5 @@
+# localaze_flutter asks for localaze from pub.dev; here both come from this
+# repository, so a change to either is what the demo runs.
+dependency_overrides:
+  localaze:
+    path: ../../localaze

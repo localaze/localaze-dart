@@ -2,11 +2,9 @@ name: localaze
 description: >-
   The Localaze runtime for Dart and Flutter. Fetches, caches and applies
   translation catalogs, and renders messages from them. Never throws.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/localaze/localaze-dart/tree/main/localaze
-# Consumed as a git dependency on this repository at a release tag, until an
-# it is published on pub.dev. See contract/RELEASING.md.
-publish_to: none
+homepage: https://localaze.com
 
 environment:
   sdk: ^3.5.0

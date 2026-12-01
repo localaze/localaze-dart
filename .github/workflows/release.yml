@@ -1,6 +1,6 @@
 # A version tag is the Dart release: apps depend on this repository at the tag
 # (README, Install). This job checks the tag deserves to be one, and writes the
-# GitHub release. When the packages move to pub.dev, publishing joins it here.
+# GitHub release, then publishes to pub.dev.
 name: Release
 
 on:
@@ -44,3 +44,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+
+  # The runtime goes to pub.dev through its automated publishing: pub.dev
+  # trusts this repository's tags, so no token is stored. The Flutter binding
+  # joins once it is on pub.dev and configured the same way.
+  pub-dev-localaze:
+    name: pub.dev, localaze
+    needs: release
+    permissions:
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      environment: pub.dev
+      working-directory: localaze

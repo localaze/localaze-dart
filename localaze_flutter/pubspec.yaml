@@ -3,11 +3,9 @@ description: >-
   Flutter binding for the Localaze runtime: a Localizations delegate, a
   BuildContext lookup, and a controller that rebuilds the tree when a catalog
   is applied.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/localaze/localaze-dart/tree/main/localaze_flutter
-# Consumed as a git dependency on this repository at a release tag, until an
-# it is published on pub.dev. See contract/RELEASING.md.
-publish_to: none
+homepage: https://localaze.com
 
 environment:
   sdk: ^3.5.0
@@ -19,8 +17,7 @@ dependencies:
   # The only dependency, and it is the pure-Dart core. That direction is the
   # point: this package depends on the runtime, never the reverse, so a CLI,
   # a server or a conformance runner carries no Flutter.
-  localaze:
-    path: ../localaze
+  localaze: ^0.2.0
 
 dev_dependencies:
   flutter_test:

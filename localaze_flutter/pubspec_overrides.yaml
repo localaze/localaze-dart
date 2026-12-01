@@ -1,0 +1,6 @@
+# Inside this repository the binding builds against the runtime beside it,
+# not the one on pub.dev, so a change to both is tested together. pub never
+# publishes this file.
+dependency_overrides:
+  localaze:
+    path: ../localaze
