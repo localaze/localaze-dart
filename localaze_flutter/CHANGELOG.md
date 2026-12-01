@@ -2,7 +2,7 @@
 
 Versions follow `contract/RELEASING.md`: the Dart, Swift and Kotlin packages release together, at the same version.
 
-## Unreleased
+## 0.3.0 — 2026-12-01
 
 - No changes of its own. Built on `localaze` 0.2.2, whose updates are pinned to the accepted version, whose cache is namespaced per configuration, and which requires an `https` base URL.
 

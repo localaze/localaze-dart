@@ -2,7 +2,7 @@
 
 Versions follow `contract/RELEASING.md`: the Dart, Swift and Kotlin packages release together, at the same version.
 
-## Unreleased
+## 0.3.0 — 2026-12-01
 
 - An update downloads the version the policy accepted (`version=` is always sent) and is refused unless the catalog that arrives carries exactly that version.
 - The cache belongs to one configuration: each entry is named `<namespace>-<language>`, the namespace a hash of the base URL and key, so a staging key's catalog never reaches a production build. **`LocalazeStorage.readCache` and `writeCache` now receive that entry name rather than the bare language**; a custom storage that stores under the name it is given needs no change. Entries written by 0.2.1 are not read, so the first launch after upgrading starts from the bundled catalog, and `LocalazeFileStorage` deletes the old file when it writes the new one.

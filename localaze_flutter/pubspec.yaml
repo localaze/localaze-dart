@@ -3,7 +3,7 @@ description: >-
   Flutter binding for the Localaze runtime: a Localizations delegate, a
   BuildContext lookup, and a controller that rebuilds the tree when a catalog
   is applied.
-version: 0.2.1
+version: 0.3.0
 repository: https://github.com/localaze/localaze-dart/tree/main/localaze_flutter
 homepage: https://localaze.com
 
