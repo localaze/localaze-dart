@@ -1,25 +1,30 @@
 # A version tag is the Dart release: apps depend on this repository at the tag
-# (README, Install). This job checks the tag deserves to be one, and writes the
-# GitHub release, then publishes to pub.dev.
+# (README, Install). verify checks the tag deserves to be one, release writes
+# the GitHub release, then both packages go to pub.dev.
 name: Release
 
 on:
   push:
     tags: ['[0-9]+.[0-9]+.[0-9]+']
 
+# Read-only by default. Only the job that creates the GitHub release may
+# write to the repository, and only the pub.dev jobs may mint an OIDC token.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
-    name: GitHub release
+  verify:
+    name: Check and test
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           fetch-depth: 0
+          persist-credentials: false
 
       - name: The tag is on main, and every manifest and changelog agrees with it
         run: |
@@ -27,9 +32,9 @@ jobs:
           for pubspec in localaze/pubspec.yaml localaze_flutter/pubspec.yaml; do
             grep -q "^version: $GITHUB_REF_NAME$" "$pubspec" || { echo "::error::$pubspec is not at $GITHUB_REF_NAME"; exit 1; }
           done
-          python3 contract/scripts/changelog-entry.py "$GITHUB_REF_NAME" localaze/CHANGELOG.md localaze_flutter/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          python3 contract/scripts/changelog-entry.py "$GITHUB_REF_NAME" localaze/CHANGELOG.md localaze_flutter/CHANGELOG.md > /dev/null
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           flutter-version: 3.41.6
@@ -40,10 +45,28 @@ jobs:
           (cd localaze && dart pub get && dart test)
           (cd localaze_flutter && flutter pub get && flutter analyze)
 
+  # The only job that can write to the repository, so it runs nothing but
+  # GitHub's checkout, the contract's changelog script and gh: no third-party
+  # action and no dependency install.
+  release:
+    name: GitHub release
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+        run: |
+          python3 contract/scripts/changelog-entry.py "$GITHUB_REF_NAME" localaze/CHANGELOG.md localaze_flutter/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
 
   # Both packages go to pub.dev through its automated publishing: pub.dev
   # trusts this repository's tags, so no token is stored. The runtime first,
@@ -52,8 +75,9 @@ jobs:
     name: pub.dev, localaze
     needs: release
     permissions:
+      contents: read
       id-token: write
-    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
     with:
       environment: pub.dev
       working-directory: localaze
@@ -70,7 +94,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # pub.dev can take a few minutes to serve a version it has accepted, and
       # the binding cannot resolve until it does. Before setup-dart, because
@@ -84,9 +108,9 @@ jobs:
           echo "::error::localaze $GITHUB_REF_NAME did not appear on pub.dev in 15 minutes"; exit 1
 
       # Configures pub with a temporary pub.dev token from GitHub's OIDC token.
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           flutter-version: 3.41.6
