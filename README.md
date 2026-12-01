@@ -1,17 +1,49 @@
-# Localaze for Dart and Flutter
+<p align="center">
+  <a href="https://localaze.com"><img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/localaze.png" alt="Localaze" width="72" height="72"></a>
+</p>
+
+<h1 align="center">Localaze for Dart and Flutter</h1>
 
 Typed translations for Dart and Flutter apps, generated from a [Localaze](https://localaze.com) release and updated over the air.
 
 [![CI](https://github.com/localaze/localaze-dart/actions/workflows/ci.yml/badge.svg)](https://github.com/localaze/localaze-dart/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/github/v/tag/localaze/localaze-dart?label=version&sort=semver)](https://github.com/localaze/localaze-dart/tags)
+[![pub.dev](https://img.shields.io/pub/v/localaze_flutter?label=pub.dev)](https://pub.dev/packages/localaze_flutter)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Dart 3.5+](https://img.shields.io/badge/dart-3.5%2B-0175C2)
 ![Flutter 3.16+](https://img.shields.io/badge/flutter-3.16%2B-02569B)
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/over-the-air.gif" alt="A wording fix in the Localaze web app: edited, confirmed and released, and an installed app built with the SDK shows the new text moments later" width="880">
+</p>
+
+<p align="center"><a href="https://localaze.com"><b>localaze.com</b></a> · <a href="https://localaze.com/guide">Guide</a> · <a href="https://localaze.com/docs/api">REST API</a> · <a href="https://github.com/localaze">All SDKs</a></p>
 
 | Package | What it is |
 |---|---|
 | [`localaze`](localaze/) | The runtime and the generator. Pure Dart, no dependencies: runs in Flutter, on the web, in a CLI or on a server |
 | [`localaze_flutter`](localaze_flutter/) | The Flutter binding: translations from a `BuildContext`, and a tree that rebuilds when the locale changes or a new catalog arrives |
+
+## See it work
+
+**Let your AI assistant set it up.** Localaze is an MCP server. Connect Claude Code, Claude, Cursor, VS Code or
+ChatGPT with your own sign-in and ask it to localise your app: it creates the project and the keys, writes every
+plural form each language needs, releases, and hands you a key for this SDK. Your link is in Localaze under
+*Workspace → Connect your AI*.
+
+```sh
+claude mcp add --transport http localaze <your link>
+```
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/ai-setup.gif" alt="An AI assistant connected over MCP creates a project, adds German and Spanish, creates six keys, translates and confirms them, and releases, while the Localaze web app fills up beside it" width="880">
+</p>
+
+**Your compiler checks translations.** Generation fails while a translation is missing, and a mistake in a call
+site is a compile error, not a blank screen. The recording shows TypeScript; Dart refuses the same mistakes.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/type-safety.gif" alt="The generator refuses a release with two missing translations, then succeeds; calling a plural accessor without its count, and misspelling an accessor, are compile errors" width="880">
+</p>
 
 ## Why
 
@@ -36,18 +68,13 @@ print(t.billingDue(when: DateTime.utc(2026, 3, 1)));
 
 ## Install
 
-A git dependency on this repository at a release tag, until the packages are on pub.dev. A Flutter app needs only the binding, which brings the runtime with it:
+From pub.dev. A Flutter app needs only the binding, which brings the runtime with it:
 
-```yaml
-dependencies:
-  localaze_flutter:
-    git:
-      url: https://github.com/localaze/localaze-dart.git
-      path: localaze_flutter
-      ref: 0.2.0
+```sh
+flutter pub add localaze_flutter
 ```
 
-A Dart-only app uses `path: localaze` instead.
+A Dart-only app (a CLI, a server) adds the runtime alone: `dart pub add localaze`.
 
 ## Generate
 
