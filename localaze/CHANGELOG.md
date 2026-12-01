@@ -9,6 +9,10 @@ Versions follow `contract/RELEASING.md`: the Dart, Swift and Kotlin packages rel
 - A cached catalog older than the bundled one (or the compiled-in copy, with no asset) is ignored, so an app upgrade's newer text wins.
 - `baseUrl` must be `https`, except `http` to localhost, 127.0.0.1, ::1 or 10.0.2.2. Any other is reported when the runtime is built and no request is made; nothing throws. Trailing slashes on `baseUrl` are ignored.
 - `LocalazeIoTransport` does not follow a redirect to another origin, refuses a response body over 5 MiB, and its timeout now covers reading the body.
+- The generator reads the key from `LOCALAZE_KEY` when `--key` is not given, so it need not appear in the process list; `--key` wins when both are set.
+- Generation fails, naming the value, when `sourceLanguage` or a manifest language does not match the platform's tag pattern `^[a-z]{2}(-[A-Za-z0-9]{2,8})*$`, or when `sourceLanguage` is not among the languages. Every catalog path is resolved and refused unless it is inside `--assets`. Plural resolver names keep only ASCII letters and digits.
+- The generator's `--base-url` must be `https`, except to localhost, 127.0.0.1, ::1 or 10.0.2.2; the check runs before any request. A redirect to another origin is not followed, a response over 5 MiB is refused, and the 30-second timeout covers the body.
+- Generated string literals escape U+200B–U+200F, U+202A–U+202E and U+2066–U+2069, and comments drop them. The fixture's golden output is unchanged; a project whose text contains such characters sees them escaped in its next diff.
 
 ## 0.2.1 — 2026-12-01
 

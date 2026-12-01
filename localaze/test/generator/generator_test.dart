@@ -240,4 +240,60 @@ void main() {
     expect(source, contains(r"String default_({required String in_})"));
     expect(source, contains(r"'in': in_"));
   });
+
+  test('generator.bad-language', () {
+    for (final bad in <String>['pt_BR', 'EN']) {
+      final manifest = _manifest();
+      (manifest['languages'] as List).add(bad);
+      final result = _plan(
+          manifest: manifest,
+          catalogs: {..._catalogs(), bad: fixture('catalogs/ru.json')});
+
+      expect(result.plan, isNull);
+      expect(result.problems.join('\n'),
+          contains('Language "$bad" is not a language tag'));
+    }
+  });
+
+  test('generator.source-language-missing', () {
+    final result = _plan(manifest: _manifest()..['sourceLanguage'] = 'en');
+
+    expect(result.plan, isNull);
+    expect(
+        result.problems,
+        contains('The source language "en" is not one of the '
+            "manifest's languages (az, ru)."));
+  });
+
+  test('generator.bidi-escaped', () {
+    final az = jsonDecode(fixture('catalogs/az.json')) as Map<String, Object?>;
+    ((az['messages'] as Map)['auth.sign_out'] as Map)['variants'] = {
+      '*': [
+        {'text': 'Çıxış\u202E\u200Bevil'}
+      ],
+    };
+    final raw = jsonEncode(az);
+    final result = _plan(catalogs: {..._catalogs(), 'az': raw});
+    final source = emitDart(result.plan!);
+
+    expect(source,
+        isNot(matches(RegExp('[\u200B-\u200F\u202A-\u202E\u2066-\u2069]'))));
+    expect(source, contains(r'\u{202e}\u{200b}'));
+    expect(source, contains('/// `Çıxışevil`'));
+    // The asset keeps them: it is data, not source.
+    expect(result.plan!.catalogs['az'], contains('\u202E\u200B'));
+  });
+
+  test('resolver names keep only ASCII letters and digits', () {
+    final manifest = _manifest();
+    (manifest['languages'] as List).add('sr-Latn');
+    (manifest['pluralRules'] as Map)['sr-Latn'] = {'one': 'n == 1'};
+    final result = _plan(
+        manifest: manifest,
+        catalogs: {..._catalogs(), 'sr-Latn': fixture('catalogs/ru.json')});
+
+    expect(result.problems, isEmpty);
+    expect(emitDart(result.plan!), contains('String? _pluralSrLatn(num value)'));
+  });
 }
+

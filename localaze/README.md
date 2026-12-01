@@ -17,7 +17,7 @@ The Localaze runtime and generator for Dart: typed translations generated from a
 
 ```sh
 dart pub add localaze
-dart run localaze:generate --key "$LOCALAZE_KEY" --version 1.0.0
+LOCALAZE_KEY=... dart run localaze:generate --version 1.0.0
 ```
 
 ## Use

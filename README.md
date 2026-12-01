@@ -81,10 +81,10 @@ A Dart-only app (a CLI, a server) adds the runtime alone: `dart pub add localaze
 From the app's root, with an integration key from the project's settings in Localaze:
 
 ```sh
-dart run localaze:generate --key "$LOCALAZE_KEY" --version 1.4.0
+LOCALAZE_KEY=... dart run localaze:generate --version 1.4.0
 ```
 
-Keep the key in an environment variable or your CI's secrets, never in the repository. The command writes:
+Keep the key in an environment variable or your CI's secrets, never in the repository. The generator reads `LOCALAZE_KEY`, which keeps it out of the process list; `--key` still works and wins when both are set. The command writes:
 
 | Output | Default | Check it in? |
 |---|---|---|
@@ -226,7 +226,7 @@ return LocalazeConfig(
 | Option | Default | What it does |
 |---|---|---|
 | `apiKey` | required | An integration key. It carries the project and the environment, so a staging build cannot read production |
-| `baseUrl` | `https://localaze.com` | Your Localaze server, if you run your own |
+| `baseUrl` | `https://localaze.com` | Your Localaze server, if you run your own. Must be `https`, except `http` to localhost, 127.0.0.1, ::1 or 10.0.2.2; any other is reported and nothing is fetched |
 | `policy` | `minorAndPatch` | Which releases an update may apply |
 | `timeout` | 10 seconds | Per request |
 | `applyImmediately` | `false` | Apply a fetched catalog at once rather than on `applyPending()` or the next launch |

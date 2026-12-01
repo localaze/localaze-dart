@@ -123,6 +123,11 @@ const Set<String> _operands = <String>{'n', 'i', 'v'};
 final RegExp _identifier = RegExp(r'^[A-Za-z][A-Za-z0-9]*$');
 final RegExp _ruleCharacters = RegExp(r'^[niv0-9\s()%=!<>&|]*$');
 final RegExp _category = RegExp(r'^[a-z]+$');
+
+/// The platform's own pattern for a language tag (`LanguageRequest`). A
+/// language becomes a file name under `--assets` and part of an identifier, so
+/// nothing outside it is ever written.
+final RegExp languagePattern = RegExp(r'^[a-z]{2}(-[A-Za-z0-9]{2,8})*$');
 const int _previewLength = 80;
 
 /// `auth.sign_out` becomes `authSignOut`. The same rule names parameters.
@@ -156,6 +161,7 @@ PlanResult plan({
   final languages = _strings(parsed['languages'], 'languages', problems);
   final keys = _manifestKeys(parsed['keys'], problems);
   final rules = _rules(parsed['pluralRules'], problems);
+  if (problems.isEmpty) _checkLanguages(sourceLanguage, languages, problems);
   if (problems.isNotEmpty) return PlanResult(null, problems, warnings);
 
   final messages = <String, Map<String, Object?>>{};
@@ -188,7 +194,8 @@ PlanResult plan({
     }
   }
 
-  final planned = _planKeys(keys, sourceLanguage, languages, messages, problems);
+  final planned =
+      _planKeys(keys, sourceLanguage, languages, messages, problems);
   final plurals = _planPlurals(languages, rules, problems);
 
   if (problems.isNotEmpty) return PlanResult(null, problems, warnings);
@@ -264,11 +271,8 @@ List<PlannedKey> _planKeys(
       params.add(PlannedParam(name, identifier, type));
     }
 
-    final reference =
-        _reference(key.key, sourceLanguage, languages, messages);
-    final selector = key.selects
-        ? _selector(key, reference, problems)
-        : null;
+    final reference = _reference(key.key, sourceLanguage, languages, messages);
+    final selector = key.selects ? _selector(key, reference, problems) : null;
 
     planned.add(PlannedKey(
       key: key.key,
@@ -279,6 +283,22 @@ List<PlannedKey> _planKeys(
     ));
   }
   return planned;
+}
+
+/// Every language matches the platform's pattern, and the source is among
+/// them.
+void _checkLanguages(
+    String sourceLanguage, List<String> languages, List<String> problems) {
+  for (final language in <String>{sourceLanguage, ...languages}) {
+    if (!languagePattern.hasMatch(language)) {
+      problems.add('Language ${jsonEncode(language)} is not a language tag '
+          '(${languagePattern.pattern}).');
+    }
+  }
+  if (!languages.contains(sourceLanguage)) {
+    problems.add('The source language "$sourceLanguage" is not one of the '
+        "manifest's languages (${languages.join(', ')}).");
+  }
 }
 
 /// The source language's message, or the first language that has the key.
@@ -426,8 +446,8 @@ List<_ManifestKey> _manifestKeys(Object? value, List<String> problems) {
             'read: $param');
       }
     }
-    keys.add(_ManifestKey(
-        entry['key'] as String, params, entry['selects'] == true));
+    keys.add(
+        _ManifestKey(entry['key'] as String, params, entry['selects'] == true));
   }
   return keys;
 }

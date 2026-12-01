@@ -22,7 +22,7 @@ flutter pub add localaze_flutter
 Declare `assets/localaze/` under `flutter: assets:` in `pubspec.yaml`, then generate the typed accessors from a release, with an integration key from Localaze:
 
 ```sh
-dart run localaze:generate --key "$LOCALAZE_KEY" --version 1.0.0
+LOCALAZE_KEY=... dart run localaze:generate --version 1.0.0
 ```
 
 ## Use

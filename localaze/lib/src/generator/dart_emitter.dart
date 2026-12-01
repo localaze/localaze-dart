@@ -9,10 +9,39 @@ import 'plan.dart';
 /// Words Dart will not accept as an identifier. A parameter or accessor that
 /// would be one takes a trailing underscore, since Dart has no escape.
 const Set<String> _reserved = <String>{
-  'assert', 'break', 'case', 'catch', 'class', 'const', 'continue',
-  'default', 'do', 'else', 'enum', 'extends', 'false', 'final', 'finally',
-  'for', 'if', 'in', 'is', 'new', 'null', 'rethrow', 'return', 'super',
-  'switch', 'this', 'throw', 'true', 'try', 'var', 'void', 'while', 'with',
+  'assert',
+  'break',
+  'case',
+  'catch',
+  'class',
+  'const',
+  'continue',
+  'default',
+  'do',
+  'else',
+  'enum',
+  'extends',
+  'false',
+  'final',
+  'finally',
+  'for',
+  'if',
+  'in',
+  'is',
+  'new',
+  'null',
+  'rethrow',
+  'return',
+  'super',
+  'switch',
+  'this',
+  'throw',
+  'true',
+  'try',
+  'var',
+  'void',
+  'while',
+  'with',
 };
 
 const Map<String, String> _types = <String, String>{
@@ -78,7 +107,8 @@ void _type(StringBuffer out, GenerationPlan plan) {
     ..writeln('  /// The release this code was generated from. The update '
         'policy')
     ..writeln('  /// compares every fetched catalog against it.')
-    ..writeln('  static const String generatedFrom = ${_literal(plan.version)};')
+    ..writeln(
+        '  static const String generatedFrom = ${_literal(plan.version)};')
     ..writeln()
     ..writeln('  static const String contentHash = '
         '${_literal(plan.contentHash)};')
@@ -234,9 +264,13 @@ void _compiledIn(StringBuffer out, GenerationPlan plan) {
   out.writeln('};');
 }
 
-/// `pt-BR` becomes `_pluralPtBr`.
+/// `pt-BR` becomes `_pluralPtBr`. Only ASCII letters and digits reach the
+/// name, whatever the language held: the plan has already checked it, and this
+/// does not rely on that.
 String _resolverName(String language) {
-  final segments = language.split(RegExp(r'[-_]'));
+  final segments = language
+      .split(RegExp(r'[-_]'))
+      .map((segment) => segment.replaceAll(RegExp(r'[^A-Za-z0-9]'), ''));
   return '_plural${segments.map((segment) => segment.isEmpty ? '' : segment[0].toUpperCase() + segment.substring(1).toLowerCase()).join()}';
 }
 
@@ -258,7 +292,8 @@ String _literal(String value) {
       case 0x09:
         out.write(r'\t');
       default:
-        if (rune < 0x20 || rune == 0x7F) {
+        if (rune < 0x20 || rune == 0x7F || _invisible(rune)) {
+          // Control characters, and invisible or bidi characters.
           out.write('\\u{${rune.toRadixString(16)}}');
         } else {
           out.writeCharCode(rune);
@@ -269,6 +304,20 @@ String _literal(String value) {
   return out.toString();
 }
 
-/// Text safe inside a `//` or `///` comment: one line, nothing else.
-String _comment(String value) =>
-    value.replaceAll(RegExp(r'[\r\n  ]+'), ' ');
+/// Zero-width and bidirectional control characters: U+200B–U+200F,
+/// U+202A–U+202E and U+2066–U+2069. They change how source reads without
+/// changing what it does ("Trojan Source"), so the generated file never holds
+/// one literally.
+bool _invisible(int rune) =>
+    (rune >= 0x200B && rune <= 0x200F) ||
+    (rune >= 0x202A && rune <= 0x202E) ||
+    (rune >= 0x2066 && rune <= 0x2069);
+
+final RegExp _invisibleCharacters =
+    RegExp('[\u200B-\u200F\u202A-\u202E\u2066-\u2069]');
+
+/// Text safe inside a `//` or `///` comment: one line, with no invisible or
+/// bidi character.
+String _comment(String value) => value
+    .replaceAll(_invisibleCharacters, '')
+    .replaceAll(RegExp('[\r\n\u2028\u2029]+'), ' ');
