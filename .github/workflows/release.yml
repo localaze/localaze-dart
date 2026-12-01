@@ -45,9 +45,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
 
-  # The runtime goes to pub.dev through its automated publishing: pub.dev
-  # trusts this repository's tags, so no token is stored. The Flutter binding
-  # joins once it is on pub.dev and configured the same way.
+  # Both packages go to pub.dev through its automated publishing: pub.dev
+  # trusts this repository's tags, so no token is stored. The runtime first,
+  # because the binding depends on the version this tag publishes.
   pub-dev-localaze:
     name: pub.dev, localaze
     needs: release
@@ -57,3 +57,46 @@ jobs:
     with:
       environment: pub.dev
       working-directory: localaze
+
+  # The reusable workflow above publishes with plain Dart, which cannot publish
+  # a Flutter package, so the binding has its own job doing what it does.
+  pub-dev-localaze-flutter:
+    name: pub.dev, localaze_flutter
+    needs: pub-dev-localaze
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: pub.dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # pub.dev can take a few minutes to serve a version it has accepted, and
+      # the binding cannot resolve until it does. Before setup-dart, because
+      # the token it fetches is short-lived.
+      - name: Wait for localaze ${{ github.ref_name }} on pub.dev
+        run: |
+          for _ in $(seq 1 60); do
+            curl -sf -o /dev/null "https://pub.dev/api/packages/localaze/versions/$GITHUB_REF_NAME" && exit 0
+            sleep 15
+          done
+          echo "::error::localaze $GITHUB_REF_NAME did not appear on pub.dev in 15 minutes"; exit 1
+
+      # Configures pub with a temporary pub.dev token from GitHub's OIDC token.
+      - uses: dart-lang/setup-dart@v1
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.6
+
+      # Published as users get it: against localaze from pub.dev, not the
+      # runtime beside it that pubspec_overrides.yaml points to here.
+      - name: Publish
+        working-directory: localaze_flutter
+        run: |
+          rm -f pubspec_overrides.yaml pubspec.lock
+          flutter pub get
+          flutter pub publish --force
+
