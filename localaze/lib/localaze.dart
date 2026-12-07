@@ -18,6 +18,7 @@ export 'src/catalog.dart'
 export 'src/config.dart' show LocalazeConfig;
 export 'src/diagnostics.dart'
     show LocalazeDiagnostic, LocalazeFetchOutcome, LocalazeFetchStatus;
+export 'src/locale.dart' show createLocaleMatcher, matchLocale;
 export 'src/renderer.dart'
     show LocalazeDateFormatter, localazeIsoUtc, localazeRender;
 export 'src/runtime.dart' show LocalazePluralResolver, LocalazeRuntime;
