@@ -29,6 +29,6 @@ t.inboxUnread();          // does not compile: a plural needs its count
 
 A runnable example is in [`example/main.dart`](https://github.com/localaze/localaze-dart/blob/main/localaze/example/main.dart).
 
-Everything else (generating, configuration, updates, errors) is in the [repository README](https://github.com/localaze/localaze-dart#readme).
+Everything else (generating, choosing a locale, configuration, updates, errors) is in the [repository README](https://github.com/localaze/localaze-dart#readme).
 
 [localaze.com](https://localaze.com) · [Guide](https://localaze.com/guide) · [REST API](https://localaze.com/docs/api) · MIT licensed

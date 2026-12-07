@@ -67,3 +67,15 @@ LocalazeConfig everyOption(String key) {
   );
   // #endregion config
 }
+
+/// The language a person chose, as the app's own data spells it.
+String localeFor(String stored) {
+  // #region locale
+  return matchLocale(
+    [stored], // such as 'AZE', from your database
+    Localaze.supportedLocales,
+    Localaze.sourceLocale,
+    aliases: {'AZE': 'az', 'RUS': 'ru'},
+  );
+  // #endregion locale
+}

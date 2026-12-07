@@ -164,6 +164,37 @@ final t = Localaze.forLocale(
 await t.runtime.load(); // the cached catalog, if an earlier run saved one
 ```
 
+### Choosing a locale
+
+`initialLocale` and `setLocale` take a language the release carries. To choose one from the languages a person prefers, most preferred first, use `matchLocale`. Each tag is tried exactly, then by its language alone (`ru-RU` takes `ru`), then as another region of a language the release carries (`pt-PT` takes `pt-BR`); case, surrounding whitespace and `_` for `-` are ignored. With no match it returns the fallback, and it never throws. Every Localaze SDK follows the same rule, so one person gets one language on every platform. In Flutter, from the device's languages, once `WidgetsFlutterBinding.ensureInitialized()` has run:
+
+<!-- snippet: examples/flutter_app/lib/readme.dart#flutter-locale -->
+```dart
+/// The first of the device's languages that the release carries.
+String deviceLocale() => matchLocale(
+      [
+        for (final locale in WidgetsBinding.instance.platformDispatcher.locales)
+          locale.toLanguageTag(),
+      ],
+      Localaze.supportedLocales,
+      Localaze.sourceLocale,
+    );
+```
+
+When a language comes from your own data spelt your own way, such as `AZE` in a database, give `matchLocale` aliases:
+
+<!-- snippet: localaze/example/main.dart#locale -->
+```dart
+return matchLocale(
+  [stored], // such as 'AZE', from your database
+  Localaze.supportedLocales,
+  Localaze.sourceLocale,
+  aliases: {'AZE': 'az', 'RUS': 'ru'},
+);
+```
+
+An alias matches a whole value, ignoring case and surrounding whitespace, and the language it names is then matched like any other tag. An alias whose language the release does not carry is ignored and reported through `onDiagnostic`. To match often, `createLocaleMatcher(supported, fallback, aliases: ..., onDiagnostic: ...)` checks the aliases once and returns the function that matches.
+
 ## Updates over the air
 
 Fetching is explicit, so it never blocks a screen. Call it on launch, on resume, or on a timer:

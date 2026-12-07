@@ -5,6 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:localaze/io.dart';
+import 'package:localaze/localaze.dart' show matchLocale;
 import 'package:localaze_flutter/localaze_flutter.dart';
 
 import 'localaze.g.dart';
@@ -62,3 +63,15 @@ Future<void> refreshTranslations() async {
   debugPrint('${status.outcome.name}, rendering ${controller.version}');
 }
 // #endregion flutter-update
+
+// #region flutter-locale
+/// The first of the device's languages that the release carries.
+String deviceLocale() => matchLocale(
+      [
+        for (final locale in WidgetsBinding.instance.platformDispatcher.locales)
+          locale.toLanguageTag(),
+      ],
+      Localaze.supportedLocales,
+      Localaze.sourceLocale,
+    );
+// #endregion flutter-locale
