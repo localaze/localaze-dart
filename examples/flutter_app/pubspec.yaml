@@ -3,7 +3,7 @@ description: >-
   Exercises every feature of the Localaze Flutter SDK against the stub read API
   in ../../contract/stub-server.
 publish_to: none
-version: 0.3.0
+version: 0.4.0
 
 environment:
   sdk: ^3.5.0
