@@ -13,7 +13,7 @@ Typed translations for Dart and Flutter apps, generated from a [Localaze](https:
 ![Flutter 3.16+](https://img.shields.io/badge/flutter-3.16%2B-02569B)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/over-the-air.gif" alt="A wording fix in the Localaze web app: edited, confirmed and released, and an installed app built with the SDK shows the new text moments later" width="880">
+  <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/flutter-app.gif" alt="A Flutter app built with Localaze 0.4.0, on the iOS simulator beside its code and a terminal. Release 1.0.1 rewords the checkout button, and the running app shows Order for pickup. Release 2.0.0 gives order.ready a third parameter, counter: the platform marks it major, and the app refuses it and keeps working. Pulling 2.0.0 makes the call site a compile error, the named parameter 'counter' is required, and once the argument is passed the app shows: Sam, your flat white is ready at counter 3" width="880">
 </p>
 
 <p align="center"><a href="https://localaze.com"><b>localaze.com</b></a> · <a href="https://localaze.com/guide">Guide</a> · <a href="https://localaze.com/docs/api">REST API</a> · <a href="https://github.com/localaze">All SDKs</a></p>
@@ -36,6 +36,12 @@ claude mcp add --transport http localaze <your link>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/ai-setup.gif" alt="An AI assistant connected over MCP creates a project, adds German and Spanish, creates six keys, translates and confirms them, and releases, while the Localaze web app fills up beside it" width="880">
+</p>
+
+**Fix a word in Localaze, and installed apps update.** Edit it, confirm it and release: apps take the new wording on their next check, with no store review and no rebuild. The recording shows the web app beside a page built with the web SDK; every SDK takes updates the same way.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/localaze/localaze-contract/main/assets/over-the-air.gif" alt="A wording fix in the Localaze web app: edited, confirmed and released, and an installed app built with the SDK shows the new text moments later" width="880">
 </p>
 
 **Your compiler checks translations.** Generation fails while a translation is missing, and a mistake in a call
@@ -277,12 +283,12 @@ The core never imports `dart:io`, which is why it runs on Flutter Web. `package:
 | Platforms | Android, iOS, macOS, Windows, Linux, web |
 | Localaze server | Any that serves `/api/v1/read/manifest` and `format=resolved` catalogs, which every release of Localaze does |
 
-**One version across Dart, Swift and Kotlin.** The three SDKs implement one [contract](https://github.com/localaze/localaze-contract) and are released together, so `0.2.0` behaves the same on every platform. Versions are semantic; a change to what the generator writes counts as API. See [`RELEASING.md`](https://github.com/localaze/localaze-contract/blob/main/RELEASING.md).
+**One version across every SDK.** Dart, Swift, Kotlin, JavaScript and Java implement one [contract](https://github.com/localaze/localaze-contract) and are released together, so `0.4.0` behaves the same everywhere. Versions are semantic; a change to what the generator writes counts as API. See [`RELEASING.md`](https://github.com/localaze/localaze-contract/blob/main/RELEASING.md).
 
 ## Links
 
-- **Other platforms:** [Swift](https://github.com/localaze/localaze-swift) · [Kotlin and Android](https://github.com/localaze/localaze-kotlin)
-- **The contract** all three implement: [localaze-contract](https://github.com/localaze/localaze-contract)
+- **Other platforms:** [Swift](https://github.com/localaze/localaze-swift) · [Kotlin and Android](https://github.com/localaze/localaze-kotlin) · [JavaScript](https://github.com/localaze/localaze-js) · [Java and Spring Boot](https://github.com/localaze/localaze-java)
+- **The contract** every SDK implements: [localaze-contract](https://github.com/localaze/localaze-contract)
 - **Changelogs:** [`localaze`](localaze/CHANGELOG.md) · [`localaze_flutter`](localaze_flutter/CHANGELOG.md)
 - **A working app:** [`examples/flutter_app`](examples/flutter_app/), against the [stub read API](https://github.com/localaze/localaze-contract/tree/main/stub-server)
 - **Problems:** [open an issue](https://github.com/localaze/localaze-dart/issues). Security issues: see [`SECURITY.md`](SECURITY.md)
