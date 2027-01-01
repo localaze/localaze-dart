@@ -34,7 +34,7 @@ jobs:
           done
           python3 contract/scripts/changelog-entry.py "$GITHUB_REF_NAME" localaze/CHANGELOG.md localaze_flutter/CHANGELOG.md > /dev/null
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: 3.41.6
@@ -110,7 +110,7 @@ jobs:
       # Configures pub with a temporary pub.dev token from GitHub's OIDC token.
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: 3.41.6
