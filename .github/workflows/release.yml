@@ -108,7 +108,7 @@ jobs:
           echo "::error::localaze $GITHUB_REF_NAME did not appear on pub.dev in 15 minutes"; exit 1
 
       # Configures pub with a temporary pub.dev token from GitHub's OIDC token.
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
